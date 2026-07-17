@@ -18,7 +18,6 @@ const sendResetPasswordEmail = async (
     url: string;
     token: string;
   },
-  request: Request,
 ) => {
   const resendApiKey = process.env.RESEND_API_KEY;
   const fromEmail = process.env.RESEND_FROM_EMAIL;
@@ -61,6 +60,8 @@ const sendResetPasswordEmail = async (
       </div>
     </div>
   `;
+
+  
   const text = `Hi ${args.user.name || args.user.email},\n\nPlease reset your password using the link below:\n${args.url}\n\nIf you did not request this, ignore this email.`;
 
   console.log("Sending password reset email", {

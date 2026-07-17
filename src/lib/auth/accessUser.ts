@@ -14,14 +14,45 @@ export type UserProfile = {
   updatedAt: string | Date;
 };
 
+
+interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  image?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface ExtendedUser extends AuthUser {
+  role?: string;
+  phone?: string;
+  bio?: string;
+  credits?: number;
+}
+
 export const accessUser = async (): Promise<UserProfile | null> => {
   try {
     const result = await authClient.getSession();
     if (result.error || !result.data) {
       return null;
     }
+    const user = result.data.user as ExtendedUser;
 
-    return result?.data?.user ?? null;
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      image: user.image ?? undefined,
+      role: user.role ?? "user",
+      phone: user.phone,
+      bio: user.bio,
+      credits: user.credits ?? 0,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
   } catch (error) {
     console.error("Failed to fetch user:", error);
     return null;

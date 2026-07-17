@@ -30,6 +30,7 @@
     "react-toastify": "^11.1.0",
     "recharts": "^3.9.2",
     "resend": "^6.17.2",
+    "stripe": "^22.3.2",
     "swiper": "^14.0.5"
   },
   "devDependencies": {

@@ -12,7 +12,7 @@ import "swiper/css/effect-fade";
 
 import Image from "next/image";
 import Link from "next/link";
-import { accessUser } from "@/lib/auth/accessUser";
+import { accessUser,UserProfile } from "@/lib/auth/accessUser";
 import { useEffect, useState } from "react";
 
 const slides = [
@@ -46,12 +46,14 @@ const slides = [
 ];
 
 export default function HeroSection() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     const getUser = async () => {
       const currentUser = await accessUser();
-      setUser(currentUser);
+      if (currentUser) {
+        setUser(currentUser);
+      }
     };
 
     getUser();
