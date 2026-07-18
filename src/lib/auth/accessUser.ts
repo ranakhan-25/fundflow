@@ -38,21 +38,23 @@ export const accessUser = async (): Promise<UserProfile | null> => {
     if (result.error || !result.data) {
       return null;
     }
-    const user = result.data.user as ExtendedUser;
+    const newUser = result.data.user as ExtendedUser;
 
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      emailVerified: user.emailVerified,
-      image: user.image ?? undefined,
-      role: user.role ?? "user",
-      phone: user.phone,
-      bio: user.bio,
-      credits: user.credits ?? 0,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
+    const user =  {
+      id: newUser.id,
+      name: newUser.name,
+      email: newUser.email,
+      emailVerified: newUser.emailVerified,
+      image: newUser.image ?? undefined,
+      role: newUser.role ?? "user",
+      phone: newUser.phone,
+      bio: newUser.bio,
+      credits: newUser.credits ?? 0,
+      createdAt: newUser.createdAt,
+      updatedAt: newUser.updatedAt,
     };
+
+    return user;
   } catch (error) {
     console.error("Failed to fetch user:", error);
     return null;
