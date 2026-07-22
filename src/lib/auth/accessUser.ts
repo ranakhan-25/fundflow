@@ -1,18 +1,6 @@
 import { authClient } from "@/lib/auth-client";
 
-export type UserProfile = {
-  id: string;
-  name: string;
-  email: string;
-  emailVerified: boolean;
-  image?: string;
-  role?: string;
-  phone?: string;
-  bio?: string;
-  credits?: number;
-  createdAt: string | Date;
-  updatedAt: string | Date;
-};
+import type {UserProfile} from "@/type/companyType"
 
 
 interface AuthUser {
@@ -38,10 +26,11 @@ export const accessUser = async (): Promise<UserProfile | null> => {
     if (result.error || !result.data) {
       return null;
     }
+
     const newUser = result.data.user as ExtendedUser;
 
-    const user =  {
-      id: newUser.id,
+    const user: UserProfile | null =  {
+      _id: newUser.id,
       name: newUser.name,
       email: newUser.email,
       emailVerified: newUser.emailVerified,

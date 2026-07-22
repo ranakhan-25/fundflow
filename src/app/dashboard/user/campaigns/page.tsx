@@ -33,10 +33,8 @@ export default function ExploreCampaignsPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
 
-  // ==========================================
-  // নতুন স্টেটসমূহ (Back Project বাটন সচল করার জন্য)
-  // ==========================================
-  const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null); // কোন ক্যাম্পেইনে ডোনেট করছে
+
+  const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
   const [donationAmount, setDonationAmount] = useState<string>(""); // ডোনেশন অ্যামাউন্ট
   const [isSubmitting, setIsSubmitting] = useState(false); // লোডিং স্টেট
   const [successMsg, setSuccessMsg] = useState<string | null>(null); // সাকসেস মেসেজ

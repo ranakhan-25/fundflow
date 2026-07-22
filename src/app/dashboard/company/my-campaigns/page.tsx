@@ -2,19 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
-  Building2,
   Globe,
   Mail,
   MapPin,
   Phone,
-  Users,
-  CalendarDays,
-  BriefcaseBusiness,
-  Plus,
   Loader2,
-  ArrowUpRight,
   Edit,
   AlertCircle,
   RefreshCw,
@@ -23,8 +16,8 @@ import {
   X,
   Save,
 } from "lucide-react";
-import { FaFacebook, FaGithub, FaLinkedin } from "react-icons/fa";
 import { accessToken, accessUser } from "@/lib/auth/accessUser";
+import {toast} from "react-toastify"
 
 
 interface Company {
@@ -48,6 +41,11 @@ interface Company {
     linkedin?: string;
     github?: string;
   };
+
+  ownerId: string;
+  ownerName:string
+  ownerEmail: string;
+  role:string;
 }
 
 
@@ -74,7 +72,7 @@ export default function MyCompaniesPage() {
       const token = await accessToken()
 
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/my-company/${user?.email}`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/my-company/${user?._id}`, {
           headers: {
           authorization: `Bearer ${token}`,
         }
@@ -86,7 +84,6 @@ export default function MyCompaniesPage() {
           setCompanies([]);
         }
       } catch (err) {
-        console.error("Error:", err);
         setError("We couldn't connect to the server.");
       } finally {
         setLoading(false);
@@ -108,11 +105,16 @@ export default function MyCompaniesPage() {
 
     setIsSaving(true);
 
+    const token = await accessToken()
+
     
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/companies/edit/${editForm._id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/companies/edit/${editForm._id}`, {
+        method: "PATCH",
+        headers: { 
+          "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(editForm),
       });
 
@@ -124,8 +126,10 @@ export default function MyCompaniesPage() {
         alert("Something went wrong while saving changes.");
       }
     } catch (err) {
-      console.error(err);
-      alert("Failed to connect to the server.");
+      if(err instanceof Error){
+        toast("Failed to connect to the server.");
+      }
+      
     } finally {
       setIsSaving(false);
     }
@@ -154,6 +158,22 @@ export default function MyCompaniesPage() {
       </div>
     );
   }
+
+
+    if (companies.length === 0) {
+  return (
+    <div className="flex flex-col items-center justify-center py-20 text-center">
+      <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-200">
+        No Companies Found
+      </h2>
+      <p className="mt-2 text-gray-500 dark:text-gray-400">
+        There are no companies available at the moment.
+      </p>
+    </div>
+  );
+}
+
+
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 space-y-8 animate-fadeIn">
@@ -217,9 +237,7 @@ export default function MyCompaniesPage() {
           </div>
         </div>
       ) : (
-        /* ==========================================
-           ভিউ ৫: মাল্টিপল কোম্পানি গ্রিড ভিউ
-           ========================================== */
+       
         <div className="space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -262,9 +280,7 @@ export default function MyCompaniesPage() {
         </div>
       )}
 
-      {/* ==========================================
-          ৬. EDIT COMPANY DIALOG / MODAL (চমৎকার অ্যানিমেশন সহ)
-          ========================================== */}
+      
       {isEditModalOpen && editForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
           <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-950 p-6 md:p-8 shadow-2xl animate-scaleIn">

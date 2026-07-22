@@ -22,7 +22,7 @@ import {
 import { toast } from "react-toastify";
 import { FaFacebook, FaGithub, FaLinkedin } from "react-icons/fa";
 import { accessToken, accessUser } from "@/lib/auth/accessUser";
-import type { CompanyForm } from "@/type/companyType";
+import type { CompanyForm, UserProfile } from "@/type/companyType";
 
 export default function AddCompanyPage() {
   const router = useRouter();
@@ -37,6 +37,7 @@ export default function AddCompanyPage() {
     logo: "",
     banner: "",
     tagline: "",
+    category:"",
     about: "",
     industry: "",
     founded: "",
@@ -52,6 +53,7 @@ export default function AddCompanyPage() {
       linkedin: "",
       github: "",
     },
+    ownerId:""
   });
 
   const handleChange = (
@@ -104,6 +106,9 @@ export default function AddCompanyPage() {
     e.preventDefault();
     setLoading(true);
     const token = await accessToken();
+    const user: UserProfile | null = await accessUser();
+    
+
     if (!formData.name) {
       setMessage({ type: "", text: "Name is required" });
       setLoading(false);
@@ -129,6 +134,11 @@ export default function AddCompanyPage() {
       setLoading(false);
       return;
     }
+    if (!formData.category) {
+      setMessage({ type: "", text: "Category is required" });
+      setLoading(false);
+      return;
+    }
     if (!formData.email) {
       setMessage({ type: "", text: "Email is required" });
       setLoading(false);
@@ -136,6 +146,11 @@ export default function AddCompanyPage() {
     }
 
     setMessage({ type: "", text: "" });
+
+    const finalData = {
+      ...formData,
+      ownerId:user?._id
+    }
 
     const apiUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/api/create-company`;
 
@@ -146,7 +161,7 @@ export default function AddCompanyPage() {
           "Content-Type": "application/json",
           authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(finalData),
       });
 
       const data = await res.json();
@@ -159,6 +174,7 @@ export default function AddCompanyPage() {
           logo: "",
           banner: "",
           tagline: "",
+          category:"",
           about: "",
           industry: "",
           founded: "",
@@ -170,6 +186,7 @@ export default function AddCompanyPage() {
           location: "",
           technologies: [],
           socialLinks: { facebook: "", linkedin: "", github: "" },
+          ownerId:""
         });
 
         setTimeout(() => {
@@ -325,6 +342,19 @@ export default function AddCompanyPage() {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2 items-center gap-1">
+                   Category *
+                </label>
+                <input
+                  name="category"
+                  required
+                  value={formData.category}
+                  onChange={handleChange}
+                  placeholder="Category"
+                  className="w-full rounded-xl border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-900/50 p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none resize-none"
+                />
+              </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-1">
                   <FileText size={14} /> Description / About *
